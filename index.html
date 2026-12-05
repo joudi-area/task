@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مهام فريق Joudi Area</title>
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#576850"><meta name="apple-mobile-web-app-title" content="مهام Joudi"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -92,6 +94,7 @@ select{border:1px solid var(--line);background:var(--paper);border-radius:10px;p
   <div class="fg"><span>العميل</span><select id="fClient" aria-label="العميل"></select></div>
   <div class="fg" id="fPri"><span>الأولوية</span></div>
   <div class="fg"><button class="chip" id="fDone" aria-pressed="false">إخفاء المكتملة</button></div>
+  <div class="me" id="meBox"></div>
  </div>
  <p class="range" id="range"></p>
 </section>
@@ -130,6 +133,20 @@ details p{margin:6px 0 0;font-size:15px;white-space:pre-line}
 .rep{font-size:13px;color:var(--s-doing)}
 .cl{display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 12px}
 .sample{font-size:13px;color:var(--mute);margin:0 0 12px}
+.acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.act{flex:1 1 0;min-height:40px;border:1px solid var(--line);background:transparent;border-radius:10px;font-size:14px;cursor:pointer;color:var(--mute);white-space:nowrap}
+.act.on{background:var(--olive);border-color:var(--olive);color:#F5FABB;font-weight:500}
+.act[data-s=done].on{background:var(--s-done);border-color:var(--s-done)}
+.me{font-size:14px;color:var(--mute)}.me button{border:0;background:none;color:var(--olive);text-decoration:underline;cursor:pointer;min-height:40px;padding:0 6px}
+dialog{border:0;border-radius:16px;padding:22px;width:min(360px,92vw);background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(20,23,15,.5)}
+dialog h3{margin:0 0 4px;font-size:19px}dialog p{margin:0 0 14px;font-size:14px;color:var(--mute)}
+dialog label{display:block;font-size:14px;margin:10px 0 4px}
+dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.dbtn{display:flex;gap:8px;margin-top:18px}.dbtn button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:15px;cursor:pointer}
+.dbtn .pri-b{background:var(--olive);border-color:var(--olive);color:#F5FABB}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#2B3426;color:#F5FABB;padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
 </style>
 <main class="wrap">
  <p class="sample" id="sample" hidden></p>
@@ -140,9 +157,17 @@ details p{margin:6px 0 0;font-size:15px;white-space:pre-line}
  <span>صفحة للاطلاع فقط — تُحدِّثها الإدارة</span>
 </footer>
 
+<dialog id="who"><form method="dialog" id="whoF">
+ <h3>مين أنتِ؟</h3><p>مرة وحدة بس على هذا الجهاز، عشان تقدرين تحدّثين مهامك.</p>
+ <label for="whoS">الاسم</label><select id="whoS"></select>
+ <label for="whoP">الرمز</label><input id="whoP" inputmode="numeric" autocomplete="off" maxlength="8" required>
+ <div class="dbtn"><button value="cancel" formnovalidate>إلغاء</button><button class="pri-b" value="ok">دخول</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">
 {
- "updatedAt": "2026-12-05T18:17:00+03:00",
+ "updatedAt": "2026-12-05T18:35:00+03:00",
+ "syncUrl": "",
  "sample": false,
  "team": [
   {
@@ -393,7 +418,9 @@ const ALL = [...(D.tasks || []), ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => inst(addD
 const PRI = {urgent: ['عاجل', 'var(--urg)', 0], important: ['مهم', 'var(--imp)', 1], normal: ['عادي', 'var(--nor)', 2]};
 const ST = {late: ['متأخرة', 'var(--s-late)', 0], new: ['جديدة', 'var(--s-new)', 2], doing: ['قيد التنفيذ', 'var(--s-doing)', 1], review: ['للمراجعة', 'var(--s-review)', 3], done: ['مكتملة', 'var(--s-done)', 4]};
 const dueAt = t => t.due ? new Date(`${t.due}T${t.time || '23:59'}:00+03:00`) : new Date(8.64e15);
-const st = t => t.status === 'done' ? 'done' : (t.status === 'late' || (t.status !== 'review' && dueAt(t) < now)) ? 'late' : (ST[t.status] ? t.status : 'new');
+let RS = {};
+const eff = t => { const r = RS[t.id]; return r && !(new Date(r.at) < new Date(D.updatedAt)) ? r.status : t.status; };
+const st = t => eff(t) === 'done' ? 'done' : (eff(t) === 'late' || (eff(t) !== 'review' && dueAt(t) < now)) ? 'late' : (ST[eff(t)] ? eff(t) : 'new');
 const tag = c => { if (!c) return ''; const k = (D.clientColors || {})[c]; return `<span class="client"${k ? ` style="background:${esc(k.bg)};color:${esc(k.fg)}"` : ''}>${esc(c)}</span>`; };
 const emp = id => D.team.find(e => e.id === id) || {name: 'غير محددة', role: ''};
 const fmtDay = s => {
@@ -406,10 +433,13 @@ const fmtTime = t => { if (!t) return ''; let [h, m] = t.split(':').map(Number);
 const when = t => t.due ? fmtDay(t.due) + (t.time ? ' · حدّها ' + fmtTime(t.time) : '') : 'الموعد يُحدَّد لاحقًا';
 
 /* header */
-const u = new Date(D.updatedAt);
+function head() {
+const u = new Date(Math.max(new Date(D.updatedAt), ...Object.values(RS).map(r => new Date(r.at)).filter(x => !isNaN(x))));
 document.getElementById('upd').textContent = isNaN(u) ? '—' : new Intl.DateTimeFormat(LOC, {weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: TZ}).format(u);
+}
 document.getElementById('todayTxt').textContent = new Intl.DateTimeFormat(LOC, {weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ}).format(now);
 if (D.sample) { const s = document.getElementById('sample'); s.hidden = false; s.textContent = 'المهام المعروضة حاليًا أمثلة تجريبية لعرض طريقة عمل الصفحة.'; }
+function drawStats() {
 const open = ALL.filter(t => st(t) !== 'done');
 const stats = [
   ['مهام اليوم', open.filter(t => t.due === today).length, 0],
@@ -418,6 +448,7 @@ const stats = [
   ['مكتملة آخر ٧ أيام', ALL.filter(t => st(t) === 'done' && t.due >= addDays(today, -6) && t.due <= today).length, 0]
 ];
 document.getElementById('stats').innerHTML = stats.map(([l, n, a]) => `<div class="stat${a && n ? ' alert' : ''}"><strong>${n}</strong><span>${l}</span></div>`).join('');
+}
 document.getElementById('legend').innerHTML = Object.values(PRI).map(([l, c]) => `<span><i class="dot" style="background:${c}"></i>${l}</span>`).join('');
 
 /* state */
@@ -452,17 +483,20 @@ const inView = (t, v) => {
 const passes = t => (S.emp === 'all' || t.assignee === S.emp) && (S.client === 'all' || t.client === S.client) && (S.pri === 'all' || t.priority === S.pri) && !(S.hideDone && st(t) === 'done');
 const order = (a, b) => (st(a) === 'done') - (st(b) === 'done') || (st(a) === 'late' ? 0 : 1) - (st(b) === 'late' ? 0 : 1) || dueAt(a) - dueAt(b) || (PRI[a.priority]?.[2] ?? 2) - (PRI[b.priority]?.[2] ?? 2);
 
+const acts = t => !D.syncUrl ? '' : `<div class="acts">${[['doing', 'بدأت'], ['review', 'للمراجعة'], ['done', 'تم ✓']].map(([k, l]) => `<button class="act${eff(t) === k ? ' on' : ''}" data-id="${esc(t.id)}" data-a="${esc(t.assignee)}" data-s="${k}">${l}</button>`).join('')}</div>`;
 const card = t => {
   const s = st(t), p = PRI[t.priority] || PRI.normal, [sl, sc] = ST[s];
   return `<article class="card ${s}">
    <div class="top"><span class="pri" style="color:${p[1]}"><i class="dot" style="background:${p[1]}"></i>${p[0]}</span><span class="pill" style="color:${sc}">${sl}</span></div>
    <h4>${esc(t.title)}</h4>
    <div class="meta">${tag(t.client)}</div>
+   ${acts(t)}
    ${t.notes ? `<details><summary>ملاحظات الإدارة</summary><p>${esc(t.notes)}</p></details>` : ''}
   </article>`;
 };
 
 function render() {
+  head(); drawStats(); drawMe();
   const v = view();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   fEmp.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.emp));
@@ -487,7 +521,61 @@ function render() {
      <div class="list">${list.length ? list.map(card).join('') : '<div class="empty">لا مهام في هذا العرض</div>'}</div></section>`;
   }).join('');
 }
+/* sync */
+let ME = null;
+try { ME = JSON.parse(localStorage.getItem('ja-me') || 'null'); } catch (e) {}
+const toastEl = document.getElementById('toast'); let tt;
+function toast(m) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+function drawMe() {
+  const box = document.getElementById('meBox');
+  box.innerHTML = D.syncUrl && ME ? `أنتِ: ${esc(emp(ME.who).name)}<button id="meX">تغيير</button>` : '';
+}
+document.getElementById('meBox').addEventListener('click', e => { if (e.target.id === 'meX') { ME = null; try { localStorage.removeItem('ja-me'); } catch (x) {} render(); } });
+const dlg = document.getElementById('who'), whoS = document.getElementById('whoS'), whoP = document.getElementById('whoP');
+whoS.innerHTML = D.team.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join('');
+function ask(pre) {
+  return new Promise(res => {
+    if (pre) whoS.value = pre;
+    whoP.value = '';
+    dlg.onclose = () => {
+      if (dlg.returnValue !== 'ok' || !whoP.value.trim()) return res(null);
+      ME = {who: whoS.value, pin: whoP.value.trim()};
+      try { localStorage.setItem('ja-me', JSON.stringify(ME)); } catch (e) {}
+      res(ME);
+    };
+    dlg.showModal();
+  });
+}
+async function act(id, assignee, status) {
+  if (!ME && !(await ask(assignee))) return;
+  if (ME.who !== assignee && ME.who !== 'j0') { toast('هذه المهمة لموظفة ثانية'); return; }
+  const prev = RS[id];
+  RS[id] = {status, at: new Date().toISOString(), by: ME.who};
+  render();
+  try {
+    const r = await fetch(D.syncUrl, {method: 'POST', body: JSON.stringify({id, status, assignee, who: ME.who, pin: ME.pin})});
+    const j = await r.json();
+    if (!j.ok) throw (j.error || 'err');
+    toast(status === 'done' ? 'أحسنتِ، تم التحديث ✓' : 'تم التحديث');
+  } catch (err) {
+    if (prev) RS[id] = prev; else delete RS[id];
+    if (err === 'pin') { ME = null; try { localStorage.removeItem('ja-me'); } catch (e) {} toast('الرمز غير صحيح'); }
+    else toast('تعذّر الحفظ، تأكدي من الإنترنت وحاولي مرة ثانية');
+    render();
+  }
+}
+document.getElementById('board').addEventListener('click', e => {
+  const b = e.target.closest('.act'); if (!b) return;
+  act(b.dataset.id, b.dataset.a, b.classList.contains('on') ? (b.dataset.s === 'done' ? 'doing' : 'new') : b.dataset.s);
+});
+function load() {
+  if (!D.syncUrl) return;
+  fetch(D.syncUrl).then(r => r.json()).then(j => { if (j && j.statuses) { RS = j.statuses; render(); } }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(load, 60000);
 render();
+load();
 }
 </script>
 </body>
