@@ -180,7 +180,7 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">
 {
- "updatedAt": "2026-12-05T19:08:00+03:00",
+ "updatedAt": "2026-12-05T19:16:00+03:00",
  "canAdd": true,
  "syncUrl": "https://script.google.com/macros/s/AKfycbynU1cONuuG1plUZLygzXzCbf4B0dLROFzus8RHadlsAKoXtL422LzKB9BI5w-eOglYbQ/exec",
  "sample": false,
@@ -440,6 +440,7 @@ let RS = {};
 const eff = t => { const r = RS[t.id]; return r && (!t.statusAt || new Date(r.at) > new Date(t.statusAt)) ? r.status : t.status; };
 const st = t => eff(t) === 'done' ? 'done' : (eff(t) === 'late' || (eff(t) !== 'review' && dueAt(t) < now)) ? 'late' : (ST[eff(t)] ? eff(t) : 'new');
 const tag = c => { if (!c) return ''; const k = (D.clientColors || {})[c]; return `<span class="client"${k ? ` style="background:${esc(k.bg)};color:${esc(k.fg)}"` : ''}>${esc(c)}</span>`; };
+const doneDay = t => { const r = RS[t.id]; if (r && (!t.statusAt || new Date(r.at) > new Date(t.statusAt))) return ymd(new Date(r.at)); return t.statusAt ? ymd(new Date(t.statusAt)) : (t.due || ''); };
 const emp = id => D.team.find(e => e.id === id) || {name: 'غير محددة', role: ''};
 const fmtDay = s => {
   if (s === today) return 'اليوم';
@@ -463,7 +464,7 @@ const stats = [
   ['مهام اليوم', open.filter(t => t.due === today).length, 0],
   ['متأخرة', ALL.filter(t => st(t) === 'late').length, 1],
   ['للمراجعة', ALL.filter(t => st(t) === 'review').length, 0],
-  ['مكتملة آخر ٧ أيام', ALL.filter(t => st(t) === 'done' && t.due >= addDays(today, -6) && t.due <= today).length, 0]
+  ['مكتملة آخر ٧ أيام', ALL.filter(t => st(t) === 'done' && doneDay(t) >= addDays(today, -6) && doneDay(t) <= today).length, 0]
 ];
 document.getElementById('stats').innerHTML = stats.map(([l, n, a]) => `<div class="stat${a && n ? ' alert' : ''}"><strong>${n}</strong><span>${l}</span></div>`).join('');
 }
@@ -492,6 +493,7 @@ window.addEventListener('hashchange', render);
 
 const inView = (t, v) => {
   const s = st(t);
+  if (s === 'done' && (v === 'today' || v === 'week') && doneDay(t) !== today) return false;
   if (!t.due) return v !== 'upcoming';
   if (v === 'today') return t.due === today || s === 'late';
   if (v === 'week') return (t.due >= today && t.due <= weekEnd) || s === 'late';
@@ -522,7 +524,7 @@ function render() {
   fPri.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.pri));
   fClient.value = S.client;
   fDone.setAttribute('aria-pressed', S.hideDone);
-  const rng = {today: 'مهام اليوم، ومعها أي مهمة متأخرة لم تُنجز.', week: `من اليوم حتى ${fmtDay(weekEnd)}، ومعها المهام المتأخرة.`, upcoming: `ما بعد ${fmtDay(weekEnd)}.`, all: 'جميع المهام.'};
+  const rng = {today: 'مهام اليوم والمهام المفتوحة. المكتملة تظهر يوم إنجازها، وبعدها تنحفظ في «الكل».', week: `من اليوم حتى ${fmtDay(weekEnd)}، ومعها المهام المتأخرة.`, upcoming: `ما بعد ${fmtDay(weekEnd)}.`, all: 'جميع المهام.'};
   document.getElementById('range').textContent = rng[v];
 
   const urg = ALL.filter(t => t.priority === 'urgent' && st(t) !== 'done' && (S.emp === 'all' || t.assignee === S.emp) && (S.client === 'all' || t.client === S.client)).sort(order);
