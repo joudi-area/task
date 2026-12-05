@@ -75,6 +75,7 @@ button,select{font:inherit;color:inherit}
 .ctrl{padding-block:18px;display:grid;gap:14px}
 .tabs{display:flex;gap:4px;background:light-dark(#EEF0E4,#22271B);padding:4px;border-radius:12px;overflow-x:auto}
 .tabs a{flex:1 0 auto;text-align:center;text-decoration:none;color:var(--mute);padding:10px 16px;border-radius:9px;font-weight:500;min-height:44px;white-space:nowrap}
+#lateN:not(:empty){margin-inline-start:6px;background:var(--urg);color:#fff;border-radius:999px;padding:0 8px;font-size:13px}
 .tabs a[aria-current=page]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .filters{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .fg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -87,16 +88,13 @@ select{border:1px solid var(--line);background:var(--paper);border-radius:10px;p
 </style>
 <section class="ctrl wrap">
  <nav class="tabs" id="tabs" aria-label="عرض المهام">
-  <a href="#today">اليوم</a><a href="#week">هذا الأسبوع</a><a href="#upcoming">القادمة</a><a href="#all">الكل</a>
+  <a href="#today">اليوم</a><a href="#late">متأخرة<span id="lateN"></span></a><a href="#done">المنجزة</a>
  </nav>
  <div class="filters">
   <div class="fg" id="fEmp"><span>الموظفة</span></div>
   <div class="fg"><span>العميل</span><select id="fClient" aria-label="العميل"></select></div>
-  <div class="fg" id="fPri"><span>الأولوية</span></div>
-  <div class="fg"><button class="chip" id="fDone" aria-pressed="false">إخفاء المكتملة</button></div>
   <div class="me" id="meBox"></div>
  </div>
- <p class="range" id="range"></p>
 </section>
 
 <style>
@@ -180,7 +178,7 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">
 {
- "updatedAt": "2026-12-05T19:36:00+03:00",
+ "updatedAt": "2026-12-05T20:12:00+03:00",
  "canAdd": true,
  "syncUrl": "https://script.google.com/macros/s/AKfycbynU1cONuuG1plUZLygzXzCbf4B0dLROFzus8RHadlsAKoXtL422LzKB9BI5w-eOglYbQ/exec",
  "sample": false,
@@ -247,63 +245,69 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
  "recurring": [
   {
    "id": "R01",
-   "title": "النشر اليومي",
+   "title": "نشر",
    "client": "LOWÉ",
    "assignee": "m1",
    "time": "18:00",
    "priority": "important",
    "notes": "",
-   "log": {}
+   "log": {},
+   "from": "2026-12-05"
   },
   {
    "id": "R02",
-   "title": "النشر اليومي",
+   "title": "نشر",
    "client": "هاش برجر",
    "assignee": "m1",
    "time": "18:00",
    "priority": "important",
    "notes": "",
-   "log": {}
+   "log": {},
+   "from": "2026-12-05"
   },
   {
    "id": "R03",
-   "title": "النشر اليومي",
+   "title": "نشر",
    "client": "عذيق",
    "assignee": "m1",
    "time": "18:00",
    "priority": "important",
    "notes": "",
-   "log": {}
+   "log": {},
+   "from": "2026-12-05"
   },
   {
    "id": "R04",
-   "title": "النشر اليومي",
+   "title": "نشر",
    "client": "سيخ صمونة",
    "assignee": "m2",
    "time": "18:00",
    "priority": "important",
    "notes": "",
-   "log": {}
+   "log": {},
+   "from": "2026-12-05"
   },
   {
    "id": "R05",
-   "title": "النشر اليومي",
+   "title": "نشر",
    "client": "مزاج مغربي",
    "assignee": "m2",
    "time": "18:00",
    "priority": "important",
    "notes": "",
-   "log": {}
+   "log": {},
+   "from": "2026-12-05"
   },
   {
    "id": "R06",
-   "title": "النشر اليومي",
+   "title": "نشر",
    "client": "ثري كبز",
    "assignee": "m2",
    "time": "18:00",
    "priority": "important",
    "notes": "",
-   "log": {}
+   "log": {},
+   "from": "2026-12-05"
   },
   {
    "id": "R07",
@@ -313,7 +317,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "notes": "",
-   "log": {}
+   "log": {},
+   "from": "2026-12-05"
   }
  ],
  "tasks": [
@@ -326,7 +331,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T02",
@@ -337,7 +343,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T03",
@@ -348,7 +355,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T04",
@@ -359,7 +367,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T05",
@@ -370,7 +379,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T06",
@@ -381,7 +391,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T07",
@@ -392,7 +403,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T08",
@@ -403,7 +415,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   },
   {
    "id": "T09",
@@ -414,7 +427,8 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
    "time": "",
    "priority": "important",
    "status": "new",
-   "notes": ""
+   "notes": "",
+   "start": "2026-12-05"
   }
  ]
 }
@@ -427,10 +441,15 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const ymd = d => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(d);
 const noon = s => new Date(s + 'T12:00:00+03:00');
 const addDays = (s, n) => { const d = noon(s); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
-const now = new Date(), today = ymd(now), weekEnd = addDays(today, 6);
+const now = new Date(), today = ymd(now);
+const dm = s => new Intl.DateTimeFormat(LOC, {day: 'numeric', month: 'long', timeZone: TZ}).format(noon(s));
 const logS = v => (v && typeof v === 'object' ? v.s : v) || 'new', logA = v => v && typeof v === 'object' ? v.at : '';
-const inst = d => (D.recurring || []).filter(r => (!r.days || r.days.includes(noon(d).getUTCDay())) && (!r.from || d >= r.from) && (!r.until || d <= r.until)).map(r => ({...r, id: r.id + '@' + d, due: d, status: logS((r.log || {})[d]), statusAt: logA((r.log || {})[d]), rec: true}));
-const BASE = [...(D.tasks || []), ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => inst(addDays(today, i)))];
+const inst = d => (D.recurring || []).filter(r => (!r.days || r.days.includes(noon(d).getUTCDay())) && (!r.from || d >= r.from) && (!r.until || d <= r.until)).map(r => ({...r, id: r.id + '@' + d, due: d, start: d, title: r.title + (d === today ? ' اليوم' : '') + ' · ' + dm(d), status: logS((r.log || {})[d]), statusAt: logA((r.log || {})[d]), rec: true}));
+const span = [];
+{ const lim = addDays(today, -60); let d0 = (D.recurring || []).reduce((m, r) => r.from && r.from < m ? r.from : m, today); if (d0 < lim) d0 = lim; for (let d = d0; d <= today; d = addDays(d, 1)) span.push(d); }
+const BASE = [...(D.tasks || []), ...span.flatMap(inst)];
+const startOf = t => t.start || (t.at ? ymd(new Date(t.at)) : today);
+const age = t => Math.round((noon(today) - noon(startOf(t))) / 864e5);
 let WT = [];
 let ALL = BASE;
 const PRI = {urgent: ['عاجل', 'var(--urg)', 0], important: ['مهم', 'var(--imp)', 1], normal: ['عادي', 'var(--nor)', 2]};
@@ -438,7 +457,7 @@ const ST = {late: ['متأخرة', 'var(--s-late)', 0], new: ['جديدة', 'var
 const dueAt = t => t.due ? new Date(`${t.due}T${t.time || '23:59'}:00+03:00`) : new Date(8.64e15);
 let RS = {};
 const eff = t => { const r = RS[t.id]; return r && (!t.statusAt || new Date(r.at) > new Date(t.statusAt)) ? r.status : t.status; };
-const st = t => eff(t) === 'done' ? 'done' : (eff(t) === 'late' || (eff(t) !== 'review' && dueAt(t) < now)) ? 'late' : (ST[eff(t)] ? eff(t) : 'new');
+const st = t => eff(t) === 'done' ? 'done' : (eff(t) === 'late' || age(t) >= 1 || (t.time && dueAt(t) < now)) ? 'late' : (ST[eff(t)] ? eff(t) : 'new');
 const tag = c => { if (!c) return ''; const k = (D.clientColors || {})[c]; return `<span class="client"${k ? ` style="background:${esc(k.bg)};color:${esc(k.fg)}"` : ''}>${esc(c)}</span>`; };
 const doneDay = t => { const r = RS[t.id]; if (r && (!t.statusAt || new Date(r.at) > new Date(t.statusAt))) return ymd(new Date(r.at)); return t.statusAt ? ymd(new Date(t.statusAt)) : (t.due || ''); };
 const emp = id => D.team.find(e => e.id === id) || {name: 'غير محددة', role: ''};
@@ -461,7 +480,7 @@ if (D.sample) { const s = document.getElementById('sample'); s.hidden = false; s
 function drawStats() {
 const open = ALL.filter(t => st(t) !== 'done');
 const stats = [
-  ['مهام اليوم', open.filter(t => t.due === today).length, 0],
+  ['مهام اليوم', open.filter(t => inView(t, 'today')).length, 0],
   ['متأخرة', ALL.filter(t => st(t) === 'late').length, 1],
   ['للمراجعة', ALL.filter(t => st(t) === 'review').length, 0],
   ['مكتملة آخر ٧ أيام', ALL.filter(t => st(t) === 'done' && doneDay(t) >= addDays(today, -6) && doneDay(t) <= today).length, 0]
@@ -471,36 +490,31 @@ document.getElementById('stats').innerHTML = stats.map(([l, n, a]) => `<div clas
 document.getElementById('legend').innerHTML = Object.values(PRI).map(([l, c]) => `<span><i class="dot" style="background:${c}"></i>${l}</span>`).join('');
 
 /* state */
-let S = {emp: 'all', client: 'all', pri: 'all', hideDone: false};
+let S = {emp: 'all', client: 'all'};
 try { Object.assign(S, JSON.parse(localStorage.getItem('ja-filters') || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem('ja-filters', JSON.stringify(S)); } catch (e) {} };
-const VIEWS = ['today', 'week', 'upcoming', 'all'];
+const VIEWS = ['today', 'late', 'done'];
 const view = () => VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
 
 /* filter controls */
-const fEmp = document.getElementById('fEmp'), fPri = document.getElementById('fPri'), fClient = document.getElementById('fClient'), fDone = document.getElementById('fDone');
+const fEmp = document.getElementById('fEmp'), fClient = document.getElementById('fClient');
 fEmp.insertAdjacentHTML('beforeend', [['all', 'الكل'], ...D.team.map(e => [e.id, e.name])].map(([v, l]) => `<button class="chip" data-v="${esc(v)}">${esc(l)}</button>`).join(''));
-fPri.insertAdjacentHTML('beforeend', `<button class="chip" data-v="all">الكل</button>` + Object.entries(PRI).map(([k, [l, c]]) => `<button class="chip" data-v="${k}"><i class="dot" style="background:${c}"></i>${l}</button>`).join(''));
 const clients = [...new Set([...D.team.flatMap(e => e.clients || []), ...ALL.map(t => t.client)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ar'));
 if (S.client !== 'all' && !clients.includes(S.client)) S.client = 'all';
 if (S.emp !== 'all' && !D.team.some(e => e.id === S.emp)) S.emp = 'all';
 fClient.innerHTML = '<option value="all">كل العملاء</option>' + clients.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
 fEmp.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.emp = b.dataset.v; save(); render(); } });
-fPri.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.pri = b.dataset.v; save(); render(); } });
 fClient.addEventListener('change', () => { S.client = fClient.value; save(); render(); });
-fDone.addEventListener('click', () => { S.hideDone = !S.hideDone; save(); render(); });
 window.addEventListener('hashchange', render);
 
 const inView = (t, v) => {
   const s = st(t);
-  if (s === 'done' && (v === 'today' || v === 'week') && doneDay(t) !== today) return false;
-  if (!t.due) return v !== 'upcoming';
-  if (v === 'today') return t.due === today || s === 'late';
-  if (v === 'week') return (t.due >= today && t.due <= weekEnd) || s === 'late';
-  if (v === 'upcoming') return t.due > weekEnd;
-  return true;
+  if (v === 'done') return s === 'done';
+  if (s === 'done') return v === 'today' && doneDay(t) === today;
+  if (v === 'late') return age(t) >= 2;
+  return age(t) <= 1;
 };
-const passes = t => (S.emp === 'all' || t.assignee === S.emp) && (S.client === 'all' || t.client === S.client) && (S.pri === 'all' || t.priority === S.pri) && !(S.hideDone && st(t) === 'done');
+const passes = t => (S.emp === 'all' || t.assignee === S.emp) && (S.client === 'all' || t.client === S.client);
 const order = (a, b) => (st(a) === 'done') - (st(b) === 'done') || (st(a) === 'late' ? 0 : 1) - (st(b) === 'late' ? 0 : 1) || dueAt(a) - dueAt(b) || (PRI[a.priority]?.[2] ?? 2) - (PRI[b.priority]?.[2] ?? 2);
 
 const acts = t => !D.syncUrl ? '' : `<div class="acts">${[['doing', 'بدأت'], ['review', 'مراجعة'], ['done', 'تمت']].map(([k, l]) => `<button class="act${eff(t) === k ? ' on' : ''}" data-id="${esc(t.id)}" data-a="${esc(t.assignee)}" data-s="${k}">${l}</button>`).join('')}</div>`;
@@ -509,7 +523,7 @@ const card = t => {
   return `<article class="card ${s}">
    <div class="top"><span class="pri" style="color:${p[1]}"><i class="dot" style="background:${p[1]}"></i>${p[0]}</span><span class="pill" style="color:${sc}">${sl}</span></div>
    <h4>${esc(t.title)}</h4>
-   <div class="meta">${tag(t.client)}</div>
+   <div class="meta">${tag(t.client)}${s === 'late' && !t.rec ? `<span class="due">من ${esc(dm(startOf(t)))}</span>` : ''}</div>
    ${t.web ? `<div class="meta"><span class="by">أضافتها ${esc(emp(t.by).name)}</span>${ME && (ME.who === t.by || ME.who === 'j0') ? `<button class="del" data-del="${esc(t.id)}">حذف</button>` : ''}</div>` : ''}
    ${acts(t)}
    ${t.notes ? `<details><summary>${t.web ? 'ملاحظات' : 'ملاحظات الإدارة'}</summary><p>${esc(t.notes)}</p></details>` : ''}
@@ -521,11 +535,9 @@ function render() {
   const v = view();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   fEmp.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.emp));
-  fPri.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S.pri));
   fClient.value = S.client;
-  fDone.setAttribute('aria-pressed', S.hideDone);
-  const rng = {today: 'مهام اليوم والمهام المفتوحة. المكتملة تظهر يوم إنجازها، وبعدها تنحفظ في «الكل».', week: `من اليوم حتى ${fmtDay(weekEnd)}، ومعها المهام المتأخرة.`, upcoming: `ما بعد ${fmtDay(weekEnd)}.`, all: 'جميع المهام.'};
-  document.getElementById('range').textContent = rng[v];
+  const lateN = ALL.filter(t => st(t) !== 'done' && inView(t, 'late') && passes(t)).length;
+  document.getElementById('lateN').textContent = lateN ? lateN : '';
 
   const urg = ALL.filter(t => t.priority === 'urgent' && st(t) !== 'done' && (S.emp === 'all' || t.assignee === S.emp) && (S.client === 'all' || t.client === S.client)).sort(order);
   document.getElementById('ucount').textContent = urg.length ? `${urg.length} مهام` : '';
@@ -536,10 +548,10 @@ function render() {
   board.style.setProperty('--n', team.length || 1);
   board.style.setProperty('--n2', Math.min(team.length || 1, 2));
   board.innerHTML = team.map(e => {
-    const list = ALL.filter(t => t.assignee === e.id && inView(t, v) && passes(t)).sort(order);
+    const list = ALL.filter(t => t.assignee === e.id && inView(t, v) && passes(t)).sort(v === 'done' ? (a, b) => doneDay(b).localeCompare(doneDay(a)) : order);
     const openN = list.filter(t => st(t) !== 'done').length;
     return `<section class="col"><div class="colh"><span class="av">${esc([...e.name][0] || '•')}</span><div><h3>${esc(e.name)}</h3><p>${esc(e.role)}</p></div><span class="n">${openN} مفتوحة</span></div>${(e.clients || []).length ? `<div class="cl">${e.clients.map(tag).join('')}</div>` : ''}
-     <div class="list">${list.length ? list.map(card).join('') : '<div class="empty">لا مهام في هذا العرض</div>'}</div>${D.syncUrl && D.canAdd && v !== 'upcoming' ? `<button class="addb" data-add="${esc(e.id)}">+ إضافة مهمة</button>` : ''}</section>`;
+     <div class="list">${list.length ? list.map(card).join('') : `<div class="empty">${{today: 'لا مهام مفتوحة', late: 'لا مهام متأخرة 👏', done: 'لا مهام منجزة بعد'}[v]}</div>`}</div>${D.syncUrl && D.canAdd && v === 'today' ? `<button class="addb" data-add="${esc(e.id)}">+ إضافة مهمة</button>` : ''}</section>`;
   }).join('');
 }
 /* sync */
@@ -607,7 +619,7 @@ async function addTask(empId) {
   addD.onclose = async () => {
     if (addD.returnValue !== 'ok' || !aT.value.trim()) return;
     const t = {id: 'W' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: aT.value.trim(), client: aC.value, assignee: empId, priority: aP.value, notes: aN.value.trim()};
-    const local = {...t, due: '', time: '', status: 'new', by: ME.who, web: true};
+    const local = {...t, due: '', time: '', status: 'new', by: ME.who, at: new Date().toISOString(), web: true};
     WT.push(local); ALL = [...BASE, ...WT]; render();
     try { await post({action: 'add', task: t}); toast('انضافت المهمة ✓'); }
     catch (err) { WT = WT.filter(x => x.id !== t.id); ALL = [...BASE, ...WT]; render(); fail(err); }
