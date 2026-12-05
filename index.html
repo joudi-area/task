@@ -137,6 +137,12 @@ details p{margin:6px 0 0;font-size:15px;white-space:pre-line}
 .act{flex:1 1 0;min-height:40px;border:1px solid var(--line);background:transparent;border-radius:10px;font-size:14px;cursor:pointer;color:var(--mute);white-space:nowrap}
 .act.on{background:var(--olive);border-color:var(--olive);color:#F5FABB;font-weight:500}
 .act[data-s=done].on{background:var(--s-done);border-color:var(--s-done)}
+.addb{margin-top:10px;width:100%;min-height:44px;border:1px dashed color-mix(in srgb,var(--olive) 45%,var(--line));background:transparent;border-radius:12px;color:var(--olive);font-size:15px;cursor:pointer}
+:root[data-theme=dark] .addb{color:var(--lime)}
+.by{font-size:12px;color:var(--mute)}
+.del{border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer;text-decoration:underline;min-height:32px;padding:0}
+.del.sure{color:var(--urg);font-weight:500}
+dialog textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:80px;resize:vertical}
 .me{font-size:14px;color:var(--mute)}.me button{border:0;background:none;color:var(--olive);text-decoration:underline;cursor:pointer;min-height:40px;padding:0 6px}
 dialog{border:0;border-radius:16px;padding:22px;width:min(360px,92vw);background:var(--paper);color:var(--ink)}
 dialog::backdrop{background:rgba(20,23,15,.5)}
@@ -163,10 +169,19 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
  <label for="whoP">الرمز</label><input id="whoP" inputmode="numeric" autocomplete="off" maxlength="8" required>
  <div class="dbtn"><button value="cancel" formnovalidate>إلغاء</button><button class="pri-b" value="ok">دخول</button></div>
 </form></dialog>
+<dialog id="addD"><form method="dialog" id="addF">
+ <h3>مهمة جديدة</h3><p id="addFor"></p>
+ <label for="aT">المهمة</label><input id="aT" maxlength="200" required autocomplete="off">
+ <label for="aC">العميل</label><select id="aC"></select>
+ <label for="aP">الأولوية</label><select id="aP"><option value="normal">عادي</option><option value="important" selected>مهم</option><option value="urgent">عاجل</option></select>
+ <label for="aN">ملاحظات (اختياري)</label><textarea id="aN" maxlength="1000"></textarea>
+ <div class="dbtn"><button value="cancel" formnovalidate>إلغاء</button><button class="pri-b" value="ok">إضافة</button></div>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">
 {
- "updatedAt": "2026-12-05T18:50:00+03:00",
+ "updatedAt": "2026-12-05T19:08:00+03:00",
+ "canAdd": false,
  "syncUrl": "https://script.google.com/macros/s/AKfycbynU1cONuuG1plUZLygzXzCbf4B0dLROFzus8RHadlsAKoXtL422LzKB9BI5w-eOglYbQ/exec",
  "sample": false,
  "team": [
@@ -413,13 +428,16 @@ const ymd = d => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric'
 const noon = s => new Date(s + 'T12:00:00+03:00');
 const addDays = (s, n) => { const d = noon(s); d.setUTCDate(d.getUTCDate() + n); return ymd(d); };
 const now = new Date(), today = ymd(now), weekEnd = addDays(today, 6);
-const inst = d => (D.recurring || []).filter(r => (!r.days || r.days.includes(noon(d).getUTCDay())) && (!r.from || d >= r.from) && (!r.until || d <= r.until)).map(r => ({...r, id: r.id + '@' + d, due: d, status: (r.log || {})[d] || 'new', rec: true}));
-const ALL = [...(D.tasks || []), ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => inst(addDays(today, i)))];
+const logS = v => (v && typeof v === 'object' ? v.s : v) || 'new', logA = v => v && typeof v === 'object' ? v.at : '';
+const inst = d => (D.recurring || []).filter(r => (!r.days || r.days.includes(noon(d).getUTCDay())) && (!r.from || d >= r.from) && (!r.until || d <= r.until)).map(r => ({...r, id: r.id + '@' + d, due: d, status: logS((r.log || {})[d]), statusAt: logA((r.log || {})[d]), rec: true}));
+const BASE = [...(D.tasks || []), ...[0, 1, 2, 3, 4, 5, 6].flatMap(i => inst(addDays(today, i)))];
+let WT = [];
+let ALL = BASE;
 const PRI = {urgent: ['عاجل', 'var(--urg)', 0], important: ['مهم', 'var(--imp)', 1], normal: ['عادي', 'var(--nor)', 2]};
 const ST = {late: ['متأخرة', 'var(--s-late)', 0], new: ['جديدة', 'var(--s-new)', 2], doing: ['قيد التنفيذ', 'var(--s-doing)', 1], review: ['للمراجعة', 'var(--s-review)', 3], done: ['مكتملة', 'var(--s-done)', 4]};
 const dueAt = t => t.due ? new Date(`${t.due}T${t.time || '23:59'}:00+03:00`) : new Date(8.64e15);
 let RS = {};
-const eff = t => { const r = RS[t.id]; return r && !(new Date(r.at) < new Date(D.updatedAt)) ? r.status : t.status; };
+const eff = t => { const r = RS[t.id]; return r && (!t.statusAt || new Date(r.at) > new Date(t.statusAt)) ? r.status : t.status; };
 const st = t => eff(t) === 'done' ? 'done' : (eff(t) === 'late' || (eff(t) !== 'review' && dueAt(t) < now)) ? 'late' : (ST[eff(t)] ? eff(t) : 'new');
 const tag = c => { if (!c) return ''; const k = (D.clientColors || {})[c]; return `<span class="client"${k ? ` style="background:${esc(k.bg)};color:${esc(k.fg)}"` : ''}>${esc(c)}</span>`; };
 const emp = id => D.team.find(e => e.id === id) || {name: 'غير محددة', role: ''};
@@ -490,8 +508,9 @@ const card = t => {
    <div class="top"><span class="pri" style="color:${p[1]}"><i class="dot" style="background:${p[1]}"></i>${p[0]}</span><span class="pill" style="color:${sc}">${sl}</span></div>
    <h4>${esc(t.title)}</h4>
    <div class="meta">${tag(t.client)}</div>
+   ${t.web ? `<div class="meta"><span class="by">أضافتها ${esc(emp(t.by).name)}</span>${ME && (ME.who === t.by || ME.who === 'j0') ? `<button class="del" data-del="${esc(t.id)}">حذف</button>` : ''}</div>` : ''}
    ${acts(t)}
-   ${t.notes ? `<details><summary>ملاحظات الإدارة</summary><p>${esc(t.notes)}</p></details>` : ''}
+   ${t.notes ? `<details><summary>${t.web ? 'ملاحظات' : 'ملاحظات الإدارة'}</summary><p>${esc(t.notes)}</p></details>` : ''}
   </article>`;
 };
 
@@ -518,7 +537,7 @@ function render() {
     const list = ALL.filter(t => t.assignee === e.id && inView(t, v) && passes(t)).sort(order);
     const openN = list.filter(t => st(t) !== 'done').length;
     return `<section class="col"><div class="colh"><span class="av">${esc([...e.name][0] || '•')}</span><div><h3>${esc(e.name)}</h3><p>${esc(e.role)}</p></div><span class="n">${openN} مفتوحة</span></div>${(e.clients || []).length ? `<div class="cl">${e.clients.map(tag).join('')}</div>` : ''}
-     <div class="list">${list.length ? list.map(card).join('') : '<div class="empty">لا مهام في هذا العرض</div>'}</div></section>`;
+     <div class="list">${list.length ? list.map(card).join('') : '<div class="empty">لا مهام في هذا العرض</div>'}</div>${D.syncUrl && D.canAdd && v !== 'upcoming' ? `<button class="addb" data-add="${esc(e.id)}">+ إضافة مهمة</button>` : ''}</section>`;
   }).join('');
 }
 /* sync */
@@ -564,13 +583,51 @@ async function act(id, assignee, status) {
     render();
   }
 }
+const addD = document.getElementById('addD'), aT = document.getElementById('aT'), aC = document.getElementById('aC'), aP = document.getElementById('aP'), aN = document.getElementById('aN');
+async function post(o) {
+  const r = await fetch(D.syncUrl, {method: 'POST', body: JSON.stringify({...o, who: ME.who, pin: ME.pin})});
+  const j = await r.json();
+  if (!j.ok) throw (j.error || 'err');
+}
+function fail(err) {
+  if (err === 'pin') { ME = null; try { localStorage.removeItem('ja-me'); } catch (e) {} toast('الرمز غير صحيح'); }
+  else toast('تعذّر الحفظ، تأكدي من الإنترنت وحاولي مرة ثانية');
+}
+async function addTask(empId) {
+  if (!ME && !(await ask(empId))) return;
+  if (ME.who !== empId && ME.who !== 'j0') { toast('تقدرين تضيفين مهام لنفسك بس'); return; }
+  const e = emp(empId), mine = e.clients || [];
+  const others = clients.filter(c => !mine.includes(c));
+  aC.innerHTML = '<option value="">بدون عميل</option>' + [...mine, ...others].map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  aC.value = mine[0] || '';
+  aT.value = ''; aN.value = ''; aP.value = 'important';
+  document.getElementById('addFor').textContent = 'تنضاف في عمود ' + e.name;
+  addD.onclose = async () => {
+    if (addD.returnValue !== 'ok' || !aT.value.trim()) return;
+    const t = {id: 'W' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: aT.value.trim(), client: aC.value, assignee: empId, priority: aP.value, notes: aN.value.trim()};
+    const local = {...t, due: '', time: '', status: 'new', by: ME.who, web: true};
+    WT.push(local); ALL = [...BASE, ...WT]; render();
+    try { await post({action: 'add', task: t}); toast('انضافت المهمة ✓'); }
+    catch (err) { WT = WT.filter(x => x.id !== t.id); ALL = [...BASE, ...WT]; render(); fail(err); }
+  };
+  addD.showModal();
+}
+async function delTask(id) {
+  const t = WT.find(x => x.id === id); if (!t) return;
+  WT = WT.filter(x => x.id !== id); ALL = [...BASE, ...WT]; render();
+  try { await post({action: 'del', id}); toast('انحذفت المهمة'); }
+  catch (err) { WT.push(t); ALL = [...BASE, ...WT]; render(); fail(err); }
+}
 document.getElementById('board').addEventListener('click', e => {
+  const ad = e.target.closest('[data-add]'); if (ad) { addTask(ad.dataset.add); return; }
+  const dl = e.target.closest('[data-del]');
+  if (dl) { if (dl.classList.contains('sure')) delTask(dl.dataset.del); else { dl.classList.add('sure'); dl.textContent = 'اضغطي مرة ثانية للتأكيد'; setTimeout(() => { dl.classList.remove('sure'); dl.textContent = 'حذف'; }, 3500); } return; }
   const b = e.target.closest('.act'); if (!b) return;
   act(b.dataset.id, b.dataset.a, b.classList.contains('on') ? (b.dataset.s === 'done' ? 'doing' : 'new') : b.dataset.s);
 });
 function load() {
   if (!D.syncUrl) return;
-  fetch(D.syncUrl).then(r => r.json()).then(j => { if (j && j.statuses) { RS = j.statuses; render(); } }).catch(() => {});
+  fetch(D.syncUrl).then(r => r.json()).then(j => { if (j && j.statuses) { RS = j.statuses; WT = (j.tasks || []).map(t => ({...t, due: '', time: '', status: 'new', web: true})); ALL = [...BASE, ...WT]; render(); } }).catch(() => {});
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 setInterval(load, 60000);
