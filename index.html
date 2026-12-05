@@ -166,7 +166,7 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">
 {
- "updatedAt": "2026-12-05T18:35:00+03:00",
+ "updatedAt": "2026-12-05T18:41:00+03:00",
  "syncUrl": "",
  "sample": false,
  "team": [
@@ -483,7 +483,7 @@ const inView = (t, v) => {
 const passes = t => (S.emp === 'all' || t.assignee === S.emp) && (S.client === 'all' || t.client === S.client) && (S.pri === 'all' || t.priority === S.pri) && !(S.hideDone && st(t) === 'done');
 const order = (a, b) => (st(a) === 'done') - (st(b) === 'done') || (st(a) === 'late' ? 0 : 1) - (st(b) === 'late' ? 0 : 1) || dueAt(a) - dueAt(b) || (PRI[a.priority]?.[2] ?? 2) - (PRI[b.priority]?.[2] ?? 2);
 
-const acts = t => !D.syncUrl ? '' : `<div class="acts">${[['doing', 'بدأت'], ['review', 'للمراجعة'], ['done', 'تم ✓']].map(([k, l]) => `<button class="act${eff(t) === k ? ' on' : ''}" data-id="${esc(t.id)}" data-a="${esc(t.assignee)}" data-s="${k}">${l}</button>`).join('')}</div>`;
+const acts = t => !D.syncUrl ? '' : `<div class="acts">${[['doing', 'بدأت'], ['review', 'مراجعة'], ['done', 'تمت']].map(([k, l]) => `<button class="act${eff(t) === k ? ' on' : ''}" data-id="${esc(t.id)}" data-a="${esc(t.assignee)}" data-s="${k}">${l}</button>`).join('')}</div>`;
 const card = t => {
   const s = st(t), p = PRI[t.priority] || PRI.normal, [sl, sc] = ST[s];
   return `<article class="card ${s}">
