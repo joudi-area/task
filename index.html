@@ -180,7 +180,7 @@ dialog select,dialog input{width:100%;font:inherit;font-size:16px;padding:10px 1
 <div class="toast" id="toast" role="status"></div>
 <script type="application/json" id="data">
 {
- "updatedAt": "2026-12-05T19:16:00+03:00",
+ "updatedAt": "2026-12-05T19:36:00+03:00",
  "canAdd": true,
  "syncUrl": "https://script.google.com/macros/s/AKfycbynU1cONuuG1plUZLygzXzCbf4B0dLROFzus8RHadlsAKoXtL422LzKB9BI5w-eOglYbQ/exec",
  "sample": false,
@@ -631,7 +631,14 @@ function load() {
   if (!D.syncUrl) return;
   fetch(D.syncUrl).then(r => r.json()).then(j => { if (j && j.statuses) { RS = j.statuses; WT = (j.tasks || []).map(t => ({...t, due: '', time: '', status: 'new', web: true})); ALL = [...BASE, ...WT]; render(); } }).catch(() => {});
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+function checkVersion() {
+  fetch(location.pathname + '?v=' + Date.now(), {cache: 'no-store'}).then(r => r.text()).then(t => {
+    const m = t.match(/"updatedAt":\s*"([^"]+)"/);
+    if (m && m[1] !== D.updatedAt) location.reload();
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { load(); checkVersion(); } });
+setInterval(checkVersion, 300000);
 setInterval(load, 60000);
 render();
 load();
